@@ -1,0 +1,2 @@
+# No third-party packages are required.
+# Python standard library only; Windows clip.exe is used for clipboard copying.

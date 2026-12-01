@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Purpose: Switch the current repo between your personal GitHub account and an organization (prefer the gitacct function).
 # Git Bash: connect the CURRENT repo to your own GitHub account or to an organization. Nothing is hard-coded or saved.
 # Usage (inside a repo):  bash $SCRIPTS_HOME/shell/git_account.sh [--no-push]
 # Alias (add to ~/.bashrc, see aliases.sh): alias git-account='bash "$SCRIPTS_HOME/shell/git_account.sh"'

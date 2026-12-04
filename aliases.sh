@@ -6,6 +6,7 @@ export SCRIPTS_HOME="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 alias analyze='bash "$SCRIPTS_HOME/shell/analyze.sh"'  # shell/analyze.sh
 alias devpilot='bash "$SCRIPTS_HOME/shell/devpilot.sh"'  # shell/devpilot.sh
 alias git-account='bash "$SCRIPTS_HOME/shell/git_account.sh"'  # shell/git_account.sh
+alias install-tools='bash "$SCRIPTS_HOME/shell/install_tools.sh"'  # shell/install_tools.sh
 alias k8s-tail='bash "$SCRIPTS_HOME/shell/k8s_tail.sh"'  # shell/k8s_tail.sh
 alias kube-pods-menu='python "$SCRIPTS_HOME/python/kube_pods_menu.py"'  # python/kube_pods_menu.py
 alias kubectl-logs-dynamic='bash "$SCRIPTS_HOME/shell/kubectlLogsDynamic.sh"'  # shell/kubectlLogsDynamic.sh

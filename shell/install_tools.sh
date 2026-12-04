@@ -34,7 +34,7 @@ check_env() {
   if command -v git >/dev/null 2>&1; then echo "  git           : $(git --version | tr -d '\r')  [$(command -v git)]"
   else echo "  git           : not on PATH (option 1 installs it)"; fi
   if curl -sS -m 8 -o /dev/null https://cdn.winget.microsoft.com 2>/dev/null; then echo "  network       : ok"
-  else echo "  network       : cannot reach winget CDN (VPN/proxy?) - installs may fail"; fi
+  else echo "  network       : probe failed (proxy/VPN?) - not fatal, winget may still work"; fi
   echo
 }
 

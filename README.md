@@ -36,6 +36,7 @@ personal and organization GitHub account.
 | `analyze` | `shell/analyze.sh` |
 | `devpilot` | `shell/devpilot.sh` |
 | `git-account` | `shell/git_account.sh` |
+| `install-tools` | `shell/install_tools.sh` |
 | `k8s-tail` | `shell/k8s_tail.sh` |
 | `kube-pods-menu` | `python/kube_pods_menu.py` |
 | `kubectl-logs-dynamic` | `shell/kubectlLogsDynamic.sh` |

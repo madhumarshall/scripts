@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Interactive launcher for every Python/Shell script in this repo. Standard library only.
+"""Interactive launcher for every Python/Shell/PowerShell script in this repo. Standard library only.
 
 Purpose: Lists the scripts with what they do, lets you run one, see how to run it, or add a global alias.
 How to run: bash menu.sh   (creates a virtual env first if needed)   or   python3 menu.py
@@ -35,7 +35,7 @@ class Script:
 
     @property
     def kind(self) -> str:
-        return "python" if self.path.suffix == ".py" else "shell"
+        return {".py": "python", ".ps1": "powershell"}.get(self.path.suffix, "shell")
 
 
 def _header(path: Path) -> tuple[str, str]:
@@ -52,7 +52,7 @@ def _header(path: Path) -> tuple[str, str]:
 
 def discover() -> list[Script]:
     found = []
-    for sub, pattern in (("python", "*.py"), ("shell", "*.sh")):
+    for sub, pattern in (("python", "*.py"), ("shell", "*.sh"), ("powershell", "*.ps1")):
         for p in sorted((ROOT / sub).rglob(pattern)):
             if p.name.startswith(("test_", "__")) or p.name.endswith("_test.py") or p.name in SKIP:
                 continue
@@ -87,6 +87,10 @@ def install_requirements(script: Script) -> None:
 
 
 def command_for(script: Script, args: str = "") -> str:
+    if script.kind == "powershell":
+        # Runs from Git Bash; uses pwsh when installed, else Windows PowerShell.
+        ps = "pwsh" if shutil.which("pwsh") else "powershell"
+        return f'{ps} -NoProfile -File "{script.path}" {args}'.strip()
     runner = f'"{VENV_PY}"' if script.kind == "python" else "bash"
     return f'{runner} "{script.path}" {args}'.strip()
 

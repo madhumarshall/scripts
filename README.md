@@ -36,6 +36,32 @@ PowerShell: `$env:SCRIPTS_HOME = 'C:\Agents\my-scripts'`, then `python $env:SCRI
 - `shell/` - Git Bash scripts.
 - `powershell/` - `.ps1` / `.cmd` scripts.
 
+## Alias any program or script
+
+Git Bash: `bash /c/Agents/my-scripts/shell/aliasAnyProgramOrScipt.sh`.
+Ubuntu: `bash /path/to/my-scripts/shell/aliasAnyProgramOrScipt.sh`.
+After loading `aliases.sh`, you can also run `alias-any`.
+The existing scripts menu discovers both entry points. The Bash entry point creates/repairs
+the repository's `.venv` when a usable one is missing; Python 3.10+ must already be installed.
+No global packages or target-program dependencies are installed.
+
+Choose the current directory, supply a directory, or supply a file path. Browse folders and
+all file types, with pagination, parent navigation, **b** back and **q** quit. For a selected file,
+choose its default runner, specify a custom executable/interpreter, or approve shebang/permission
+changes. Supported defaults include Python, Bash, Java source (JDK 11+), JAR, PowerShell and Windows
+EXE/batch files. Other files require an appropriate runner; aliasing does not turn data files into
+programs. Batch files need Windows. Programs with relative-file dependencies may require their
+own wrapper; aliases do not change the directory where you invoke them.
+
+Before registration, the tool shows the exact command, alias file (`~/.my_scripts_aliases`),
+startup file (`~/.bashrc`) and source loader, then asks permission to save. New Bash terminals
+load aliases when their startup reads `.bashrc`; already-open terminals need
+`source ~/.my_scripts_aliases`. It never executes the selected program while registering.
+Shebangs are added only with approval and existing shebangs are preserved; Ubuntu owner execute
+permission is also optional. Explicit interpreters do not require `chmod` on Windows.
+Paths are absolute: recreate an alias after moving its target. Registrations are per user and
+per Bash environment, not system-wide or shared with PowerShell/another Ubuntu installation.
+
 ## Aliases
 `gitacct` is a function (not an alias), loaded by `aliases.sh`. Run it inside a Git repository.
 It asks for a GitHub host, an **already signed-in** `gh` username, and a personal or organization
@@ -57,6 +83,7 @@ apply in PowerShell; Git Bash and Ubuntu/WSL need separate setup. `gitacct --no-
 
 | Alias | Script |
 |---|---|
+| `alias-any` | `shell/aliasAnyProgramOrScipt.sh` |
 | `analyze` | `shell/analyze.sh` |
 | `devpilot` | `shell/devpilot.sh` |
 | `git-account` | `shell/git_account.sh` |

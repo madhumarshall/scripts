@@ -15,6 +15,7 @@ import subprocess
 import sys
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Callable
 
 ROOT = Path(__file__).resolve().parent
 VENV_PY = ROOT / ".venv" / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
@@ -95,15 +96,28 @@ def command_for(script: Script, args: str = "") -> str:
     return f'{runner} "{script.path}" {args}'.strip()
 
 
-def make_alias(script: Script) -> None:
+def make_alias(
+    script: Script, command: str | None = None, *, prompt: Callable[[str], str] | None = None
+) -> None:
+    read = prompt or input
     default = re.sub(r"[^a-z0-9]+", "-", re.sub(r"(?<=[a-z])(?=[A-Z])", "-", script.path.stem).lower()).strip("-")
-    name = input(f"Alias name [{default}]: ").strip() or default
+    name = read(f"Alias name [{default}]: ").strip() or default
+    if name.lower() in {"b", "q"}:
+        print("Alias registration cancelled.")
+        return
     if not re.fullmatch(r"[A-Za-z][\w-]*", name):
         print("Invalid name (letters, digits, - and _ only).")
         return
-    line = f"alias {name}={shlex.quote(command_for(script))}"
+    line = f"alias {name}={shlex.quote(command or command_for(script))}"
     existing = ALIAS_FILE.read_text().splitlines() if ALIAS_FILE.exists() else []
     existing = [ln for ln in existing if not ln.startswith(f"alias {name}=")] + [line]
+    print(f"Alias file: {ALIAS_FILE}")
+    print(f"Bash startup file: {BASHRC}")
+    print(f"Register: {line}")
+    print(f"Startup loader: [ -f {shlex.quote(str(ALIAS_FILE))} ] && source {shlex.quote(str(ALIAS_FILE))}")
+    if read("Save this alias and register its Bash loader? [y/N]: ").strip().lower() != "y":
+        print("Alias registration cancelled; startup files unchanged.")
+        return
     with ALIAS_FILE.open("w", newline="\n") as fh:
         fh.write("\n".join(existing) + "\n")
     hook = f'[ -f "{ALIAS_FILE}" ] && source "{ALIAS_FILE}"'

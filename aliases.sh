@@ -4,6 +4,7 @@ export SCRIPTS_HOME="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 [ -f "$SCRIPTS_HOME/shell/gitacct.sh" ] && source "$SCRIPTS_HOME/shell/gitacct.sh"  # gitacct function
 
 alias analyze='bash "$SCRIPTS_HOME/shell/analyze.sh"'  # shell/analyze.sh
+alias alias-any='bash "$SCRIPTS_HOME/shell/aliasAnyProgramOrScipt.sh"'
 alias devpilot='bash "$SCRIPTS_HOME/shell/devpilot.sh"'  # shell/devpilot.sh
 alias git-account='bash "$SCRIPTS_HOME/shell/git_account.sh"'  # shell/git_account.sh
 alias install-tools='bash "$SCRIPTS_HOME/shell/install_tools.sh"'  # shell/install_tools.sh

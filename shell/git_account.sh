@@ -3,6 +3,41 @@
 # How to run: use gitacct in Bash to reuse authentication in this terminal, or bash git_account.sh.
 # Alias: git-account (runs independently and does not retain authentication in the parent shell).
 
+_gitacct_check_tools() {
+  local missing=0
+  if command -v git >/dev/null 2>&1; then
+    git --version || return 1
+  else
+    echo "Git is missing. Ubuntu: sudo apt update && sudo apt install -y git" >&2
+    missing=1
+  fi
+  if command -v gh >/dev/null 2>&1; then
+    gh --version || return 1
+  else
+    echo "GitHub CLI (gh) is missing. Ubuntu: sudo apt update && sudo apt install -y gh" >&2
+    echo "Install it, then rerun this script. No authentication was attempted." >&2
+    missing=1
+  fi
+  return "$missing"
+}
+
+_gitacct_saved_gh() (
+  unset GH_TOKEN GITHUB_TOKEN GH_ENTERPRISE_TOKEN GITHUB_ENTERPRISE_TOKEN GH_HOST GH_REPO
+  gh "$@"
+)
+
+_gitacct_login() {
+  echo "Starting interactive GitHub CLI login for $1; select the requested account."
+  echo "gh auth login --hostname $1 --git-protocol https"
+  echo "GitHub CLI may save this login in its credential store (or config file if unavailable)."
+  _gitacct_saved_gh auth login --hostname "$1" --git-protocol https || {
+    echo "GitHub CLI login failed or was cancelled; stopping." >&2; return 1;
+  }
+  _gitacct_saved_gh auth status --hostname "$1" || {
+    echo "GitHub CLI remains unauthenticated; stopping." >&2; return 1;
+  }
+}
+
 _gitacct_git_remote() (
   unset GH_TOKEN GITHUB_TOKEN GH_ENTERPRISE_TOKEN GITHUB_ENTERPRISE_TOKEN GH_HOST GH_REPO
   if [[ $_GITACCT_HOST == github.com || $_GITACCT_HOST == *.ghe.com ]]; then
@@ -23,10 +58,8 @@ _gitacct_run() {
     echo "Usage: gitacct [--no-push]" >&2
     return 1
   fi
-  command -v gh >/dev/null && command -v git >/dev/null || {
-    echo "Git and GitHub CLI (gh) are required." >&2; return 1;
-  }
-  local root host user owner repo reply token actual branch url remote_sha commits
+  _gitacct_check_tools || return 1
+  local root host user owner repo reply token actual branch url remote_sha commits logged_in=0
   export -n _GITACCT_TOKEN _GITACCT_HOST _GITACCT_USER 2>/dev/null || return 1
   root="$(git rev-parse --show-toplevel)" || return 1
   branch="$(git symbolic-ref --quiet --short HEAD)" || {
@@ -43,11 +76,23 @@ _gitacct_run() {
   if [[ ! $user =~ ^[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?$ ]]; then
     echo "Invalid GitHub username." >&2; return 1
   fi
+  echo "Checking GitHub CLI authentication for $host..."
+  if ! _gitacct_saved_gh auth status --hostname "$host"; then
+    unset _GITACCT_TOKEN _GITACCT_HOST _GITACCT_USER
+    _gitacct_login "$host" || return 1
+    logged_in=1
+  fi
   if [[ ${_GITACCT_HOST:-} != "$host" || ${_GITACCT_USER:-} != "$user" || -z ${_GITACCT_TOKEN:-} ]]; then
-    token="$(
-      unset GH_TOKEN GITHUB_TOKEN GH_ENTERPRISE_TOKEN GITHUB_ENTERPRISE_TOKEN GH_HOST GH_REPO
-      gh auth token --hostname "$host" --user "$user"
-    )" || { echo "No usable existing gh login for $user on $host; no account was switched." >&2; return 1; }
+    if ! token="$(_gitacct_saved_gh auth token --hostname "$host" --user "$user")"; then
+      if ((logged_in)); then
+        echo "Login did not provide the requested account $user; stopping." >&2; return 1
+      fi
+      echo "The requested account $user is not available; sign in with that account."
+      _gitacct_login "$host" || return 1
+      token="$(_gitacct_saved_gh auth token --hostname "$host" --user "$user")" || {
+        echo "No usable login for $user after authentication; stopping." >&2; return 1;
+      }
+    fi
     [[ -n $token ]] || { echo "Existing gh login returned an empty token." >&2; return 1; }
     _GITACCT_TOKEN="$token"
     _GITACCT_HOST="$host"

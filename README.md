@@ -64,8 +64,15 @@ per Bash environment, not system-wide or shared with PowerShell/another Ubuntu i
 
 ## Aliases
 `gitacct` is a function (not an alias), loaded by `aliases.sh`. Run it inside a Git repository.
-It asks for a GitHub host, an **already signed-in** `gh` username, and a personal or organization
-repository owner. It verifies that account without switching the active `gh` account. The selected
+It checks Git and GitHub CLI installation and prints their versions. If either is missing, it shows
+the Ubuntu `sudo apt update && sudo apt install -y git` or `... gh` command and stops.
+It asks for a GitHub host, a `gh` username, and a personal or organization
+repository owner. It checks `gh auth status --hostname HOST`; if unauthenticated or the requested
+account is unavailable, it launches the official interactive
+`gh auth login --hostname HOST --git-protocol https`, then rechecks authentication.
+Login failure or an account mismatch stops the workflow. A new login may be saved by GitHub CLI and
+may change its active account; the script does not call `gh auth switch` or `gh auth setup-git`.
+For an existing valid login, it verifies that account without switching it. The selected
 credential stays in the current Bash process until the terminal closes; run `gitacct-forget` to clear it.
 Existing `gh` credentials may already be stored separately; this does not remove them.
 

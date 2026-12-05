@@ -148,6 +148,11 @@ On Ubuntu/Git Bash, npm-based tools install under `$HOME/.local`; official Claud
 scripts are also run without `sudo`. Authentication happens later in each tool; no API keys or
 tokens are requested or stored by this script.
 
+Existing system-wide or administrator-installed commands are deliberately **not** treated as the
+requested installation. The status screen labels them `installed (global)`, and selection installs a
+separate copy in the current user's path. User directories are placed first in the user PATH, so the
+per-user copy wins in new terminals.
+
 Useful non-interactive options:
 
 ```bash

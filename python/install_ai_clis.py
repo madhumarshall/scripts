@@ -64,10 +64,24 @@ def npm_prefix() -> Path:
     return windows_local_appdata() / "AI-CLI" / "npm" if is_windows() else Path.home() / ".local"
 
 
+def path_within(path: Path, parent: Path) -> bool:
+    try:
+        path.resolve().relative_to(parent.resolve())
+        return True
+    except (OSError, ValueError):
+        return False
+
+
+def is_user_path(path: str) -> bool:
+    executable = Path(path)
+    user_roots = [Path.home(), windows_local_appdata()] if is_windows() else [Path.home()]
+    return any(path_within(executable, root) for root in user_roots)
+
+
 def tool_status(tool: Tool) -> tuple[str, str]:
     path = shutil.which(tool.executable)
     if path:
-        return "installed", path
+        return ("installed (user)" if is_user_path(path) else "installed (global)", path)
     return "not installed", ""
 
 
@@ -84,8 +98,8 @@ def add_user_path(path: Path) -> str:
                 "$p=[Environment]::GetEnvironmentVariable('Path','User');"
                 f"$n='{value.replace(chr(39), chr(39) * 2)}';"
                 "if([string]::IsNullOrWhiteSpace($p)){$v=$n}"
-                "elseif(($p -split ';') -contains $n){$v=$p}"
-                "else{$v=$p+';'+$n};"
+                "elseif(($p -split ';') -contains $n){$v=$n+';'+(($p -split ';' | Where-Object {$_ -ne $n}) -join ';')}"
+                "else{$v=$n+';'+$p};"
                 "[Environment]::SetEnvironmentVariable('Path',$v,'User')"
             ),
         ],
@@ -98,9 +112,26 @@ def add_user_path(path: Path) -> str:
     return value
 
 
+def add_unix_path(path: Path) -> Path:
+    profile = Path.home() / ".profile"
+    marker = "# AI CLI installer user PATH"
+    value = f'export PATH="{path}:$PATH"'
+    try:
+        content = profile.read_text(encoding="utf-8") if profile.exists() else ""
+        lines = content.splitlines()
+        lines = [line for line in lines if line != value]
+        if marker in lines:
+            marker_index = lines.index(marker)
+            lines.pop(marker_index)
+        lines.extend([marker, value])
+        profile.write_text("\n".join(lines).rstrip() + "\n", encoding="utf-8")
+    except OSError as exc:
+        raise RuntimeError(f"Could not update {profile}: {exc}") from exc
+    return profile
+
+
 def npm_command(package: str) -> list[str]:
     prefix = npm_prefix()
-    prefix.mkdir(parents=True, exist_ok=True)
     return ["npm", "install", "--global", "--prefix", str(prefix), package]
 
 
@@ -180,9 +211,12 @@ def render(command: Sequence[str]) -> str:
 
 def install(tool: Tool, *, dry_run: bool = False) -> bool:
     status, path = tool_status(tool)
-    if status == "installed":
+    if status == "installed (user)":
         print(f"[skip] {tool.name} is already installed: {path}")
         return True
+    if status == "installed (global)":
+        print(f"[info] {tool.name} exists only at a system/global location: {path}")
+        print("       A separate current-user installation will be attempted.")
     try:
         commands, notes = plan_for(tool)
     except RuntimeError as exc:
@@ -203,6 +237,9 @@ def install(tool: Tool, *, dry_run: bool = False) -> bool:
         print("[cancelled]")
         return False
 
+    if tool.key in {"copilot", "codex", "gemini", "opencode"}:
+        npm_prefix().mkdir(parents=True, exist_ok=True)
+
     for command in commands:
         print(f"\n$ {render(command)}")
         try:
@@ -218,8 +255,12 @@ def install(tool: Tool, *, dry_run: bool = False) -> bool:
     if binary_path and is_windows():
         add_user_path(binary_path)
         os.environ["PATH"] = str(binary_path) + os.pathsep + os.environ.get("PATH", "")
-    elif binary_path and str(binary_path / "bin") not in os.environ.get("PATH", ""):
-        print(f"Add this directory to PATH if the command is not immediately found: {binary_path / 'bin'}")
+    elif binary_path:
+        user_bin = binary_path / "bin"
+        profile = add_unix_path(user_bin)
+        os.environ["PATH"] = str(user_bin) + os.pathsep + os.environ.get("PATH", "")
+        print(f"Updated {profile} so {user_bin} is first in the user PATH.")
+    print("Open a new terminal after installation so the user-scoped PATH takes precedence.")
     print(f"[ok] {tool.name} installation finished.")
     return True
 

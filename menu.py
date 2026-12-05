@@ -111,8 +111,15 @@ def make_alias(script: Script) -> None:
     if str(ALIAS_FILE) not in rc:
         with BASHRC.open("a", newline="\n") as fh:
             fh.write(f"\n# my-scripts aliases\n{hook}\n")
-    print(f"Added alias '{name}' in {ALIAS_FILE}. Activate now with:  source ~/.bashrc")
-    print(f"Then run it from any folder:  {name} [arguments]")
+    print(f"\nSaved alias '{name}' in {ALIAS_FILE}.")
+    print("New Git Bash/Ubuntu terminal: open it, then run:")
+    print(f"  {name}")
+    print("Already-open terminal: run this once, then run the alias:")
+    print("  source ~/.my_scripts_aliases")
+    print(f"  {name}")
+    print("If a new terminal does not recognize it, run the source command above;")
+    print("your Bash startup must load ~/.bashrc for automatic activation.")
+    print("Aliases apply to this user's Bash, not PowerShell; set up Ubuntu/WSL separately.")
 
 
 def show(script: Script) -> None:

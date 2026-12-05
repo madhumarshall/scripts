@@ -11,7 +11,16 @@ bash menu.sh
 It lists every Python/shell script with what it does. Type a number to pick one (or text to filter), then:
 `r` run it, `a` add a global alias (works from any folder), `b` back. If Python or `.venv` is missing it creates
 the venv (Ubuntu may need `sudo apt install -y python3 python3-venv`) and offers to install a script's
-`requirements*.txt`. Aliases are saved in `~/.my_scripts_aliases` (loaded from `~/.bashrc`; run `source ~/.bashrc`).
+`requirements*.txt`. After creating an alias:
+
+1. Open a **new Git Bash or Ubuntu Bash terminal** and type the alias name from any folder.
+2. In a terminal that was **already open**, run `source ~/.my_scripts_aliases` once, then type the alias.
+
+The menu stores aliases in `~/.my_scripts_aliases` and adds a loading line to `~/.bashrc`. If a new
+terminal doesn't recognize the alias, run `source ~/.my_scripts_aliases` there and check that its Bash
+startup loads `~/.bashrc`. These aliases are for the current user's Bash, not PowerShell. Set them up
+separately in Ubuntu/WSL using that environment's repository path (typically `/mnt/c/Agents/my-scripts`
+for a Windows checkout). If you move the repository, recreate menu aliases because they contain absolute paths.
 
 ## One-time setup (Git Bash)
 ```bash
@@ -28,8 +37,23 @@ PowerShell: `$env:SCRIPTS_HOME = 'C:\Agents\my-scripts'`, then `python $env:SCRI
 - `powershell/` - `.ps1` / `.cmd` scripts.
 
 ## Aliases
-`gitacct` is a function (not an alias), loaded by `aliases.sh`: run it inside a repo to switch between your
-personal and organization GitHub account.
+`gitacct` is a function (not an alias), loaded by `aliases.sh`. Run it inside a Git repository.
+It asks for a GitHub host, an **already signed-in** `gh` username, and a personal or organization
+repository owner. It verifies that account without switching the active `gh` account. The selected
+credential stays in the current Bash process until the terminal closes; run `gitacct-forget` to clear it.
+Existing `gh` credentials may already be stored separately; this does not remove them.
+
+The workflow previews changed files, lets you temporarily exclude folders and select files to stage,
+then asks before staging and committing. Existing staged changes disable staging/committing so they
+are not mixed into a new commit. Before an optional push, it shows the current branch's commits and
+files, asks for confirmation, and pushes **only that branch**, not all branches or tags. A new target
+branch receives its entire reachable history: exclusions do not remove files from existing commits.
+Inspect that history for secrets before approving. The target repository must already exist and be
+accessible; the script never changes `origin`, upstream, Git identity or global settings.
+
+`git-account` and the menu run the same script in a child process: authentication lasts for that
+invocation only. Use the `gitacct` function for reuse in the current terminal. Bash aliases do not
+apply in PowerShell; Git Bash and Ubuntu/WSL need separate setup. `gitacct --no-push` skips the push.
 
 | Alias | Script |
 |---|---|

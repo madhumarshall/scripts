@@ -21,7 +21,11 @@ ROOT = Path(__file__).resolve().parent
 VENV_PY = ROOT / ".venv" / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
 ALIAS_FILE = Path.home() / ".my_scripts_aliases"
 BASHRC = Path.home() / ".bashrc"
-SKIP = {"menu.py", "gitacct.sh", "mcp_probe.py", "lsp_probe.py"}
+SKIP = {
+    "menu.py", "gitacct.sh", "mcp_probe.py", "lsp_probe.py",
+    "install_ai_clis.py", "install_ai_clis.sh", "install_ai_clis.ps1",
+}
+AI_INSTALLER = ROOT / "python" / "install_ai_clis.py"
 
 
 @dataclass
@@ -173,12 +177,16 @@ def main() -> None:
         width = shutil.get_terminal_size((100, 30)).columns
         print(f"\n=== My scripts ({len(shown)}/{len(scripts)}) page {page + 1}/{pages}"
               f"{f'  filter: {flt}' if flt else ''} ===")
+        print(" AI. [group] AI CLI Installer  Copilot, Codex, Claude, Gemini, OpenCode, Aider")
         for i, s in enumerate(shown[page * size:(page + 1) * size], page * size + 1):
             print(f"{i:>3}. [{s.kind[:2]}] {s.path.name:<38} {s.purpose}"[:width - 1])
         sel = input("\nNumber=select, n=next page, p=prev page, text=filter, Enter=clear filter, q=quit: ").strip()
         if sel.lower() in ("q", "quit", "exit"):
             return
-        if sel.lower() == "n":
+        if sel.lower() in ("ai", "group", "installer"):
+            subprocess.run([sys.executable, str(AI_INSTALLER)])
+            input("\nAI installer finished. Press Enter to continue ")
+        elif sel.lower() == "n":
             page = (page + 1) % pages
         elif sel.lower() == "p":
             page = (page - 1) % pages

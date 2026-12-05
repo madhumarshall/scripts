@@ -94,6 +94,7 @@ apply in PowerShell; Git Bash and Ubuntu/WSL need separate setup. `gitacct --no-
 | `analyze` | `shell/analyze.sh` |
 | `devpilot` | `shell/devpilot.sh` |
 | `git-account` | `shell/git_account.sh` |
+| `ai-clis` (also `install-ai-clis`) | `shell/install_ai_clis.sh` |
 | `install-tools` | `shell/install_tools.sh` |
 | `k8s-tail` | `shell/k8s_tail.sh` |
 | `kube-pods-menu` | `python/kube_pods_menu.py` |
@@ -110,6 +111,60 @@ apply in PowerShell; Git Bash and Ubuntu/WSL need separate setup. `gitacct --no-
 | `versions-check` | `shell/versionsCheck.sh` |
 
 ## Notes
+
+## Install AI coding CLIs without administrator rights
+
+Use the interactive current-user installer:
+
+```bash
+source ~/.bashrc
+ai-clis
+```
+
+Or open `bash menu.sh` and type `AI` for the **AI CLI Installer** group:
+
+```bash
+cd /c/Agents/my-scripts
+bash menu.sh
+```
+
+Ubuntu/WSL:
+
+```bash
+cd /mnt/c/Agents/my-scripts
+bash shell/install_ai_clis.sh
+```
+
+PowerShell:
+
+```powershell
+& C:\Agents\my-scripts\powershell\install_ai_clis.ps1
+```
+
+Supported tools are GitHub Copilot CLI, OpenAI Codex CLI, Claude Code, Gemini CLI, OpenCode, and
+Aider. The installer prints each command and asks before running it. On Windows, npm-based tools
+install under `%LOCALAPPDATA%\AI-CLI\npm` and that directory is added only to the current user's PATH.
+On Ubuntu/Git Bash, npm-based tools install under `$HOME/.local`; official Claude/Copilot install
+scripts are also run without `sudo`. Authentication happens later in each tool; no API keys or
+tokens are requested or stored by this script.
+
+Useful non-interactive options:
+
+```bash
+bash shell/install_ai_clis.sh --dry-run
+bash shell/install_ai_clis.sh --tool codex
+bash shell/install_ai_clis.sh --tool status
+```
+
+```powershell
+& C:\Agents\my-scripts\powershell\install_ai_clis.ps1 -DryRun
+& C:\Agents\my-scripts\powershell\install_ai_clis.ps1 -Tool status
+```
+
+Prerequisites are detected and reported: Copilot/Codex/Gemini/OpenCode require npm unless a native
+per-user installer is used, while Aider requires Python and installs `pipx` per user. After the user
+PATH is changed, open a new terminal before running the installed command.
+
 - Secrets, `.env`, spreadsheets, zips and generated reports are intentionally NOT included. Create your own
   `.env`/`config.*` locally (never commit them).
 - Organization details (hosts, org/ticket names, service names) are replaced by placeholders such as
